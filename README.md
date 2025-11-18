@@ -6,7 +6,7 @@
     <meta name="description" content="Metales Solares Corp. - Empresa líder en energía solar y sostenibilidad. Monitor en tiempo real de nuestro impacto ambiental y económico.">
     <meta name="keywords" content="energía solar, sostenibilidad, metalurgia, paneles solares, impacto ambiental">
     <title>Metales Solares Corp. - Monitor Solar Completo</title>
-    <link href="https://fonts.googleapis.com/css2?fhttp://127.0.0.1:5500/index.htmlamily=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -330,7 +330,7 @@
             min-height: 44px;
             display: flex;
             align-items: center;
-            justify-content: center;m.olivercano@edu.gva.es
+            justify-content: center;
         }
 
         .refresh-button::before {
@@ -375,7 +375,7 @@
             gap: 2rem;
             margin: 2rem 0;
             position: relative;
-        }http://127.0.0.1:5500/index.html
+        }
 
         .metric-card {
             background: white;
@@ -446,7 +446,10 @@
 
         .roi-highlight::before {
             content: "";
-            position: absolute;http://127.0.0.1:5500/index.html
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
             height: 200%;
             background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
             animation: pulse 6s infinite linear;
