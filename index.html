@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>TechVault OS - DB Sincronizada Total</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #3498db; --dark: #2c3e50;
+            --success: #27ae60; --danger: #e74c3c;
+            --bg: #f4f7f6; --terminal-bg: #1e1e1e;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg); overflow: hidden; }
+        nav { width: 240px; background: var(--dark); color: white; padding: 20px; flex-shrink: 0; }
+        .logo-text { color: var(--primary); font-weight: bold; font-size: 1.2rem; margin-bottom: 5px; display: block; }
+
+        main { flex-grow: 1; padding: 30px; position: relative; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; color: #7f8c8d; padding: 12px; border-bottom: 2px solid #eee; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+
+        .status-badge { padding: 4px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: bold; }
+        .online { background: #d4edda; color: #155724; }
+
+        /* Terminal */
+        #term-toggle { position: fixed; bottom: 20px; right: 20px; background: var(--dark); color: #00ff00; border: 2px solid #00ff00; padding: 12px 20px; border-radius: 50px; cursor: pointer; z-index: 1001; font-family: monospace; }
+        #terminal-panel { position: fixed; bottom: -450px; right: 20px; width: 600px; height: 400px; background: var(--terminal-bg); color: #00ff00; border-radius: 10px 10px 0 0; padding: 15px; transition: bottom 0.4s; z-index: 1000; font-family: monospace; display: flex; flex-direction: column; }
+        #terminal-panel.open { bottom: 0; }
+        #terminal-output { flex-grow: 1; overflow-y: auto; font-size: 0.85rem; line-height: 1.4; }
+        .term-input-area { display: flex; gap: 10px; border-top: 1px solid #333; padding-top: 10px; }
+        .term-input-area input { background: transparent; border: none; color: white; outline: none; flex-grow: 1; font-family: inherit; }
+
+        /* Modal */
+        #modalOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .modal { background: white; padding: 25px; border-radius: 10px; width: 350px; }
+        .modal label { display: block; font-size: 0.8rem; margin-bottom: 5px; color: #666; font-weight: bold; }
+        .modal input { width: 100%; margin-bottom: 12px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn-config { background: var(--primary); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <span class="logo-text">TECHVAULT OS</span>
+        <p style="font-size: 0.9rem; opacity: 0.8;">Admin: Señor Raul</p>
+    </nav>
+
+    <main>
+        <div class="card">
+            <h2>Nodos de Red Detectados</h2>
+            <table>
+                <thead>
+                    <tr><th>Hostname</th><th>Dirección IP</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="node-list"></tbody>
+            </table>
+        </div>
+
+        <button id="term-toggle" onclick="toggleTerminal()">_> TERMINAL</button>
+
+        <div id="terminal-panel">
+            <div id="terminal-output">
+                <div style="color: #3498db;">TechVault DB Sync v7.0 [DNS Enabled]</div>
+                <div>Consulta por Hostname o IP (ej: status 192.168.1.50)</div>
+                <br>
+            </div>
+            <div class="term-input-area">
+                <span>raul@admin:~$</span>
+                <input type="text" id="term-input" autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+    </main>
+
+    <div id="modalOverlay">
+        <div class="modal">
+            <h3 id="modal-title">Configurar Parámetros</h3>
+            
+            <label>Dirección IP</label>
+            <input type="text" id="new-ip">
+            
+            <label>Puerta de Enlace (Gateway)</label>
+            <input type="text" id="new-gw">
+            
+            <label>Servidor DNS</label>
+            <input type="text" id="new-dns">
+            
+            <button class="btn-config" onclick="saveChanges()">Sincronizar Datos</button>
+            <button onclick="closeModal()" style="width:100%; margin-top:10px; background:none; border:none; cursor:pointer; color:#999;">Descartar</button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // BASE DE DATOS DINÁMICA
+        let nodes = [
+            { name: "SRV-DB-01", ip: "192.168.1.50", gw: "192.168.1.1", dns: "8.8.8.8", status: "online", cpu: "22%" },
+            { name: "SRV-WEB-02", ip: "192.168.50.1", gw: "192.168.50.254", dns: "1.1.1.1", status: "online", cpu: "35%" }
+        ];
+
+        let currentEditIndex = null;
+
+        function renderTable() {
+            const tbody = document.getElementById('node-list');
+            tbody.innerHTML = "";
+            nodes.forEach((node, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${node.name}</strong></td>
+                        <td>${node.ip}</td>
+                        <td><span class="status-badge ${node.status}">${node.status.toUpperCase()}</span></td>
+                        <td><button onclick="openModal(${index})" style="background:#3498db; color:white; border:none; padding:5px 15px; border-radius:5px; cursor:pointer;">Configurar</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openModal(index) {
+            currentEditIndex = index;
+            document.getElementById('modal-title').innerText = `Editar ${nodes[index].name}`;
+            document.getElementById('new-ip').value = nodes[index].ip;
+            document.getElementById('new-gw').value = nodes[index].gw;
+            document.getElementById('new-dns').value = nodes[index].dns;
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
+
+        function saveChanges() {
+            const newIp = document.getElementById('new-ip').value;
+            const newGw = document.getElementById('new-gw').value;
+            const newDns = document.getElementById('new-dns').value;
+            
+            nodes[currentEditIndex].ip = newIp;
+            nodes[currentEditIndex].gw = newGw;
+            nodes[currentEditIndex].dns = newDns;
+            
+            printTerm(`\n[DB] ${nodes[currentEditIndex].name} actualizado: IP=${newIp}, DNS=${newDns}`);
+            renderTable();
+            closeModal();
+        }
+
+        const termInput = document.getElementById('term-input');
+        termInput.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') {
+                const fullCmd = termInput.value.trim();
+                const parts = fullCmd.toLowerCase().split(' ');
+                const cmd = parts[0];
+                const target = parts[1];
+
+                printTerm(`\nraul@admin:~$ ${fullCmd}`);
+
+                if(cmd === 'status') {
+                    const found = nodes.find(n => n.name.toLowerCase() === target || n.ip === target);
+                    if(found) {
+                        printTerm(`\nFICHA TÉCNICA: ${found.name}`);
+                        printTerm(`----------------------------------`);
+                        printTerm(`IP:      ${found.ip}`);
+                        printTerm(`GATEWAY: ${found.gw}`);
+                        printTerm(`DNS:     ${found.dns}`);
+                        printTerm(`CARGA:   ${found.cpu}`);
+                        printTerm(`----------------------------------`);
+                    } else {
+                        printTerm(`Error: '${target}' no encontrado en la red.`);
+                    }
+                } else if(cmd === 'clear' || cmd === 'cls') {
+                    document.getElementById('terminal-output').innerHTML = "";
+                } else {
+                    printTerm(`Comando '${cmd}' no reconocido.`);
+                }
+                
+                termInput.value = "";
+                document.getElementById('terminal-output').scrollTop = 9999;
+            }
+        });
+
+        function toggleTerminal() { document.getElementById('terminal-panel').classList.toggle('open'); }
+        function printTerm(t) {
+            const div = document.createElement('div');
+            div.innerText = t;
+            div.style.whiteSpace = "pre-wrap";
+            document.getElementById('terminal-output').appendChild(div);
+        }
+
+        renderTable();
+    </script>
+</body>
+</html>
