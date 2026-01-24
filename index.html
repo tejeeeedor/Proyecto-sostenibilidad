@@ -2,314 +2,380 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>TechVault OS - v18.1 Chaos Master</title>
+    <title>TechVault OS - v54.0 Streamlined</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/906/906309.png">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        :root {
-            --primary: #3498db; --dark: #2c3e50;
-            --success: #27ae60; --danger: #e74c3c;
-            --warning: #f39c12; --bg: #f4f7f6; --terminal-bg: #1e1e1e;
+        /* ESTILOS (CSS) - SIN CAMBIOS */
+        :root { 
+            --primary: #6366f1; --primary-hover: #4f46e5;
+            --dark-sidebar: #0f172a; --bg-body: #f8fafc; --card-bg: #ffffff; 
+            --text-main: #334155; --text-muted: #64748b; --border-color: #e2e8f0;
+            --success-bg: #dcfce7; --success-text: #166534;
+            --danger-bg: #fee2e2; --danger-text: #991b1b;
+            --warning-bg: #fef9c3; --warning-text: #854d0e;
+            --term-bg: rgba(15, 23, 42, 0.98); --term-text: #4ade80;
         }
-
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg); overflow: hidden; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg-body); color: var(--text-main); overflow: hidden; }
         
-        /* Sidebar Navigation */
-        nav { width: 240px; background: var(--dark); color: white; padding: 20px; flex-shrink: 0; border-right: 1px solid #34495e; display: flex; flex-direction: column; }
-        .logo-text { color: var(--primary); font-weight: bold; font-size: 1.4rem; margin-bottom: 30px; display: block; }
-        nav ul { list-style: none; padding: 0; flex-grow: 1; }
-        nav li { padding: 12px; cursor: pointer; border-radius: 8px; margin-bottom: 8px; transition: 0.3s; display: flex; align-items: center; gap: 12px; color: #ecf0f1; }
-        nav li:hover, nav li.active { background: #34495e; color: var(--primary); }
+        nav { width: 260px; background: var(--dark-sidebar); color: white; padding: 30px 20px; display: flex; flex-direction: column; box-shadow: 4px 0 20px rgba(0,0,0,0.05); z-index: 10; }
+        .logo-box { margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 15px; }
+        .logo-img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.5)); }
+        .logo-text { color: white; font-weight: 800; font-size: 1.3rem; letter-spacing: 1px; }
+        nav li { padding: 14px 16px; cursor: pointer; border-radius: 10px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; color: #94a3b8; transition: 0.25s; font-weight: 500; }
+        nav li:hover { background: rgba(255,255,255,0.05); color: white; transform: translateX(4px); }
+        nav li.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4); }
 
-        /* Content Area */
-        main { flex-grow: 1; padding: 30px; overflow-y: auto; position: relative; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        main { flex-grow: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 30px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 10px 25px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid var(--border-color); }
+        .user-pill { display: flex; align-items: center; gap: 12px; padding: 5px; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); object-fit: cover; }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-weight: 700; font-size: 0.95rem; color: var(--text-main); }
+        .user-role { font-size: 0.75rem; color: var(--text-muted); }
+
+        .card { background: var(--card-bg); padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.06); border: 1px solid var(--border-color); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .card-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th { text-align: left; color: var(--text-muted); padding: 16px; border-bottom: 2px solid var(--border-color); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+        td { padding: 20px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; font-size: 0.95rem; }
+        tr:last-child td { border-bottom: none; }
         
-        /* Internet Indicator */
-        .net-status-pill { display: flex; align-items: center; gap: 10px; background: #f8f9fa; padding: 8px 15px; border-radius: 50px; border: 1px solid #eee; }
-        .net-dot { width: 10px; height: 10px; border-radius: 50%; transition: 0.3s; }
-        .dot-online { background: var(--success); box-shadow: 0 0 8px var(--success); }
-        .dot-offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+        .btn-main { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 6px rgba(99, 102, 241, 0.25); transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .btn-main:hover { transform: translateY(-2px); }
+        .btn-main.green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 6px rgba(16, 185, 129, 0.25); }
+        .btn-icon { border: 1px solid transparent; background: transparent; cursor: pointer; padding: 8px; border-radius: 8px; transition: 0.2s; color: var(--text-muted); }
+        .btn-icon:hover { background: #f1f5f9; border-color: var(--border-color); color: var(--primary); }
 
-        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .badge { padding: 6px 12px; border-radius: 30px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+        .online { background: var(--success-bg); color: var(--success-text); }
+        .offline { background: var(--danger-bg); color: var(--danger-text); animation: pulseRed 2s infinite; }
+        .rebooting { background: var(--warning-bg); color: var(--warning-text); animation: pulseYellow 1s infinite; }
         
-        /* Stats Dashboard Pro */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; }
-        .stat-card-pro { background: white; padding: 25px; border-radius: 15px; border-bottom: 4px solid var(--primary); box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: 0.3s; position: relative; overflow: hidden; }
-        .stat-card-pro:hover { transform: translateY(-5px); }
-        .stat-card-pro i { position: absolute; right: -10px; bottom: -10px; opacity: 0.1; color: var(--dark); transform: scale(3); }
-        .stat-card-pro h4 { margin: 0; color: #7f8c8d; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
-        .stat-card-pro p { margin: 10px 0 0; font-size: 2.2rem; font-weight: bold; color: var(--dark); }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 25px; }
+        .stat-card-mini { background: white; padding: 20px; border-radius: 16px; border: 1px solid var(--border-color); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+        .stat-card-mini h4 { margin: 0; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-card-mini h2 { margin: 5px 0 0 0; font-size: 2.2rem; font-weight: 800; color: var(--text-main); }
+        .stat-icon-bg { position: absolute; right: 15px; bottom: 15px; opacity: 0.05; transform: scale(2.5); color: var(--text-main); }
 
-        /* Tables & Action Buttons */
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; color: #7f8c8d; padding: 15px; border-bottom: 2px solid #eee; font-size: 0.85rem; text-transform: uppercase; }
-        td { padding: 15px; border-bottom: 1px solid #eee; font-size: 0.95rem; }
+        .traffic-card { grid-column: span 3; display: flex; flex-direction: column; justify-content: space-between; height: 250px; }
+        .traffic-graph { display: flex; align-items: flex-end; justify-content: space-between; height: 150px; padding-top: 20px; gap: 5px; }
+        .traffic-bar { width: 100%; background: var(--primary); opacity: 0.7; border-radius: 4px 4px 0 0; animation: bounce 2s infinite ease-in-out; }
+        @keyframes bounce { 0%, 100% { height: 20%; } 50% { height: 80%; } }
 
-        .btn-delete-pro { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: bold; display: flex; align-items: center; gap: 5px; }
-        .btn-delete-pro:hover { background: #dc2626; color: white; }
+        .health-card { grid-column: span 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 250px; }
+        .circular-progress { width: 140px; height: 140px; border-radius: 50%; background: conic-gradient(var(--primary) 0deg, #e2e8f0 0deg); display: flex; align-items: center; justify-content: center; position: relative; transition: background 1s; }
+        .circular-progress::before { content: ""; position: absolute; width: 110px; height: 110px; border-radius: 50%; background: white; }
+        .progress-value { position: relative; font-size: 1.8rem; font-weight: 800; color: var(--text-main); }
+        .health-label { margin-top: 15px; font-weight: 600; color: var(--text-muted); }
 
-        .progress-container { width: 100px; height: 10px; background: #eee; border-radius: 5px; overflow: hidden; display: inline-block; vertical-align: middle; }
-        .progress-bar { height: 100%; transition: 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .storage-card { grid-column: span 4; display: flex; justify-content: space-between; gap: 40px; }
+        .storage-item { width: 100%; }
+        .storage-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        .storage-track { width: 100%; height: 10px; background: #f1f5f9; border-radius: 10px; overflow: hidden; }
+        .storage-fill { height: 100%; border-radius: 10px; }
 
-        /* Terminal System */
-        #term-toggle { position: fixed; bottom: 25px; right: 25px; background: var(--dark); color: #00ff00; border: 2px solid #00ff00; padding: 12px 25px; border-radius: 50px; cursor: pointer; z-index: 1001; font-weight: bold; }
-        #terminal-panel { position: fixed; bottom: -500px; right: 25px; width: 750px; height: 480px; background: var(--terminal-bg); color: #00ff00; border-radius: 12px 12px 0 0; padding: 20px; transition: 0.5s; z-index: 1000; font-family: 'Consolas', monospace; display: flex; flex-direction: column; }
-        #terminal-panel.open { bottom: 0; }
-        #terminal-output { flex-grow: 1; overflow-y: auto; font-size: 0.9rem; line-height: 1.5; border-bottom: 1px solid #333; margin-bottom: 10px; }
-
-        /* Modales Profesionales */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
-        .modal { background: white; padding: 30px; border-radius: 15px; width: 420px; box-sizing: border-box; }
-        .modal input, .modal select { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 2000; animation: fadeIn 0.3s; }
+        .modal { background: white; width: 480px; border-radius: 24px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); overflow: hidden; animation: slideUp 0.4s; }
+        .modal-banner { height: 120px; background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1000&auto=format&fit=crop') center/cover; position: relative; }
+        .modal-banner::after { content:''; position:absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.7)); }
+        .modal-header { background: #f8fafc; padding: 25px 30px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { margin: 0; font-size: 1.2rem; color: var(--text-main); font-weight: 700; }
+        .modal-body { padding: 30px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; }
+        .input-group input, .input-group select { width: 100%; padding: 12px 15px; border: 2px solid var(--border-color); border-radius: 12px; font-size: 1rem; box-sizing: border-box; }
+        .modal-footer { padding: 20px 30px; background: #f8fafc; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px; }
+        .btn-cancel { background: white; border: 1px solid var(--border-color); padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--text-muted); }
+        .btn-confirm { background: var(--primary); border: none; padding: 10px 24px; border-radius: 10px; cursor: pointer; font-weight: 600; color: white; }
         
-        .delete-confirm-box { text-align: center; }
-        .delete-confirm-box i { background: #fee2e2; color: #dc2626; padding: 20px; border-radius: 50%; margin-bottom: 20px; display: inline-block; }
+        .delete-icon-box { width: 80px; height: 80px; background: #fee2e2; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px auto; }
+        .delete-icon-box i { color: #dc2626; }
+        .btn-delete-confirm { background: #dc2626; color: white; border: none; padding: 10px 24px; border-radius: 10px; cursor: pointer; font-weight: 600; transition:0.2s; }
+        .btn-delete-confirm:hover { background: #b91c1c; }
 
-        @keyframes blink { 50% { opacity: 0.5; } }
-        .badge { padding: 5px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
-        .online { background: #d4edda; color: #155724; }
-        .offline { background: #f8d7da; color: #721c24; animation: blink 1s infinite; }
-        .rebooting { background: #fff3cd; color: #856404; animation: pulse 1s infinite; }
-        @keyframes pulse { 50% { opacity: 0.7; } }
+        #term-panel { position: fixed; bottom: -650px; right: 30px; width: 850px; height: 550px; background: var(--term-bg); color: var(--term-text); border-radius: 16px 16px 0 0; padding: 0; transition: 0.4s; z-index: 3000; box-shadow: 0 -20px 60px rgba(0,0,0,0.6); border: 1px solid #334155; display: flex; flex-direction: column; font-family: 'Consolas', monospace; }
+        #term-panel.open { bottom: 0; }
+        .term-header { background: #1e293b; padding: 10px 20px; border-radius: 16px 16px 0 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+        #term-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        #term-out { flex-grow: 1; overflow-y: auto; margin-bottom: 10px; }
+        #term-in { background: transparent; border: none; color: white; width: 100%; outline: none; font-size: 1rem; }
+        
+        .progress-container { width: 120px; height: 8px; background: #e2e8f0; border-radius: 10px; overflow: hidden; display: inline-block; vertical-align: middle; }
+        .progress-bar { height: 100%; transition: width 0.6s ease, background-color 0.3s; border-radius: 10px; }
+        .admin-only { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulseRed { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        @keyframes pulseYellow { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
     </style>
 </head>
 <body>
 
     <nav>
-        <div class="logo-text">TECHVAULT OS</div>
+        <div class="logo-box">
+            <img src="https://cdn-icons-png.flaticon.com/512/2312/2312356.png" class="logo-img" alt="Logo">
+            <div class="logo-text">TECHVAULT OS</div>
+        </div>
         <ul>
-            <li id="li-servers" class="active" onclick="showView('view-servers')"><i data-lucide="server"></i> Servidores</li>
-            <li id="li-users" onclick="showView('view-users')"><i data-lucide="users"></i> Usuarios IT</li>
-            <li id="li-stats" onclick="showView('view-stats')"><i data-lucide="bar-chart-3"></i> Estadísticas</li>
-            <li id="li-audit" onclick="showView('view-audit')"><i data-lucide="shield-check"></i> Auditoría</li>
+            <li id="nav-servers" onclick="ui.show('servers')" class="active"><i data-lucide="server"></i> Servidores</li>
+            <li id="nav-users" onclick="ui.show('users')"><i data-lucide="users"></i> Clientes de Red</li>
+            <li id="nav-stats" onclick="ui.show('stats')"><i data-lucide="bar-chart-2"></i> Estadísticas</li>
+            <li id="nav-audit" onclick="ui.show('audit')"><i data-lucide="file-text"></i> Auditoría</li>
         </ul>
-        <div style="font-size: 0.8rem; opacity: 0.5; padding: 10px;" id="nav-user-info">Admin: Señor Raul</div>
+        <div style="margin-top:auto;"><button onclick="actions.hardReset()" style="width:100%; padding:14px; background:rgba(239, 68, 68, 0.1); color:#ef4444; border:1px solid rgba(239, 68, 68, 0.3); border-radius:12px; cursor:pointer; font-weight:bold; display:flex; align-items:center; gap:10px; justify-content:center;"><i data-lucide="refresh-cw" size="18"></i> FACTORY RESET</button></div>
     </nav>
 
     <main>
         <div class="top-bar">
-            <div style="display:flex; align-items:center; gap:15px;">
-                <button onclick="openModal('modalLogin')" style="background:var(--dark); color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer;">Cambiar Sesión</button>
-                <div class="net-status-pill">
-                    <div id="net-dot" class="net-dot dot-online"></div>
-                    <span id="net-text" style="font-size:0.8rem; font-weight:bold;">INTERNET: OK</span>
-                </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:10px; background:#ebf5ff; padding:8px 20px; border-radius:50px; border:1px solid var(--primary);">
-                <i data-lucide="user-check" color="var(--primary)"></i>
-                <span id="current-user-display" style="font-weight:bold;">Señor Raul (administrador)</span>
+            <button onclick="ui.openLogin()" style="background:white; border:1px solid #e2e8f0; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:8px;"><i data-lucide="log-out" size="16"></i> Cambiar Sesión</button>
+            <div class="user-pill">
+                <img src="https://ui-avatars.com/api/?name=User&background=random" id="user-avatar-img" class="user-avatar">
+                <div class="user-info"><span id="user-display" class="user-name">Cargando...</span><span id="user-role-display" class="user-role">...</span></div>
             </div>
         </div>
 
-        <div id="view-servers" class="view">
+        <div id="view-servers">
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                    <h2>Infraestructura de Red</h2>
-                    <button id="admin-btn-srv" style="background:var(--success); color:white; border:none; padding:10px 15px; border-radius:6px; cursor:pointer;" onclick="openModal('modalServer')">+ Añadir Nodo</button>
-                </div>
-                <table>
-                    <thead><tr><th>Hostname</th><th>IP Address</th><th>Carga CPU</th><th>Estado</th><th>Acción</th></tr></thead>
-                    <tbody id="table-servers"></tbody>
-                </table>
+                <div class="card-header"><div class="card-title"><i data-lucide="hard-drive" style="margin-right:10px; color:var(--primary);"></i> Infraestructura Crítica</div><button id="btn-add-srv" class="btn-main green admin-only" onclick="ui.modal('modalServer')"><i data-lucide="plus" size="20"></i> Nuevo Nodo</button></div>
+                <table><thead><tr><th>Hostname</th><th>Dirección IP</th><th>Estado CPU</th><th>Status</th><th>Gestión</th></tr></thead><tbody id="list-servers"></tbody></table>
             </div>
         </div>
 
-        <div id="view-users" class="view" style="display:none;">
+        <div id="view-users" style="display:none;">
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                    <h2>Gestión de Personal</h2>
-                    <button id="admin-btn-usr" style="background:var(--success); color:white; border:none; padding:10px 15px; border-radius:6px; cursor:pointer;" onclick="openModal('modalUser')">+ Crear Usuario</button>
+                <div class="card-header"><div class="card-title"><i data-lucide="network" style="margin-right:10px; color:var(--primary);"></i> Clientes de Red</div><button id="btn-add-usr" class="btn-main admin-only" onclick="ui.modal('modalUser')"><i data-lucide="user-plus" size="20"></i> Nuevo Cliente</button></div>
+                <table><thead><tr><th>Usuario</th><th>IP Local</th><th>Gateway (Servidor)</th><th>Conexión</th><th>Gestión</th></tr></thead><tbody id="list-users"></tbody></table>
+            </div>
+        </div>
+        
+        <div id="view-stats" style="display:none;">
+            <div class="dashboard-grid">
+                <div class="stat-card-mini" style="border-left: 4px solid var(--success-text);"><h4>Online</h4><h2 id="st-on">0</h2><i data-lucide="server" class="stat-icon-bg"></i></div>
+                <div class="stat-card-mini" style="border-left: 4px solid var(--danger-text);"><h4>Failing</h4><h2 id="st-err">0</h2><i data-lucide="alert-triangle" class="stat-icon-bg"></i></div>
+                <div class="stat-card-mini" style="border-left: 4px solid var(--primary);"><h4>Users</h4><h2 id="st-usr">0</h2><i data-lucide="users" class="stat-icon-bg"></i></div>
+                <div class="card health-card"><div class="circular-progress" id="health-circle"><span class="progress-value" id="health-val">0%</span></div><span class="health-label">System Load</span></div>
+                <div class="card traffic-card"><div class="card-title"><i data-lucide="activity"></i> Network Traffic (Real-time)</div><div class="traffic-graph" id="traffic-bars"></div></div>
+                <div class="card storage-card">
+                    <div class="storage-item"><div class="storage-header"><span>Database Storage</span><span>65%</span></div><div class="storage-track"><div class="storage-fill" style="width:65%; background:#8b5cf6"></div></div></div>
+                    <div class="storage-item"><div class="storage-header"><span>System Logs</span><span>24%</span></div><div class="storage-track"><div class="storage-fill" style="width:24%; background:#10b981"></div></div></div>
+                    <div class="storage-item"><div class="storage-header"><span>Backups</span><span>89%</span></div><div class="storage-track"><div class="storage-fill" style="width:89%; background:#f59e0b"></div></div></div>
                 </div>
-                <table>
-                    <thead><tr><th>Nombre</th><th>Rango</th><th>Sector</th><th>Acción</th></tr></thead>
-                    <tbody id="table-users"></tbody>
-                </table>
             </div>
         </div>
 
-        <div id="view-stats" class="view" style="display:none;">
-            <div class="stats-grid">
-                <div class="stat-card-pro" style="border-bottom-color: var(--success);">
-                    <h4>Online</h4><p id="stat-online">0</p><i data-lucide="activity"></i>
-                </div>
-                <div class="stat-card-pro" style="border-bottom-color: var(--danger);">
-                    <h4>Offline</h4><p id="stat-offline">0</p><i data-lucide="alert-triangle"></i>
-                </div>
-                <div class="stat-card-pro" style="border-bottom-color: var(--primary);">
-                    <h4>Total Personal</h4><p id="stat-users">0</p><i data-lucide="users"></i>
-                </div>
-            </div>
-            <div class="card">
-                <h3>Distribución y Métricas</h3>
-                <div id="dept-summary" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;"></div>
-            </div>
+        <div id="view-audit" style="display:none;">
+            <div class="card"><div class="card-header"><div class="card-title"><i data-lucide="file-check" style="margin-right:10px; color:var(--primary);"></i> Registro de Auditoría (Logs)</div></div><div id="log-box" style="height:500px; overflow-y:auto; font-family:'Consolas', monospace; font-size:0.9rem; background:#1e293b; color:#e2e8f0; padding:25px; border-radius:16px; border:1px solid #334155;"></div></div>
         </div>
 
-        <div id="view-audit" class="view" style="display:none;">
-            <div class="card">
-                <h2>Audit Logs (Registro Maestro)</h2>
-                <div id="audit-content" style="max-height: 450px; overflow-y: auto; background:#f9f9f9; padding:15px; border-radius:8px; font-family:monospace;"></div>
+        <button class="term-btn" style="position:fixed; bottom:30px; right:30px; padding:15px 25px; background:#0f172a; color:#4ade80; border:2px solid #4ade80; border-radius:50px; cursor:pointer; font-weight:bold; z-index:1001; box-shadow:0 10px 25px rgba(0,0,0,0.3); display:flex; gap:10px; align-items:center;" onclick="ui.toggleTerm()"><i data-lucide="terminal" size="20"></i> SYSTEM CONSOLE</button>
+
+        <div id="term-panel">
+            <div class="term-header">
+                <div style="font-weight:bold; color:white;">root@vault-kernel:~</div>
+                <div style="display:flex; gap:8px;"><div style="width:12px; height:12px; border-radius:50%; background:#f59e0b; cursor:pointer;" onclick="ui.toggleTerm()"></div><div style="width:12px; height:12px; border-radius:50%; background:#ef4444; cursor:pointer;" onclick="ui.toggleTerm()"></div></div>
             </div>
-        </div>
-
-        <button id="term-toggle" onclick="toggleTerminal()">_> CONSOLA</button>
-
-        <div id="terminal-panel">
-            <div id="terminal-output"></div>
-            <div style="display:flex; gap:10px; border-top: 1px solid #333; padding-top:15px;">
-                <span id="term-prompt" style="color:var(--primary)">raul@vault:~$</span>
-                <input type="text" id="term-input" autocomplete="off" spellcheck="false" style="background:transparent; border:none; color:#00ff00; outline:none; flex-grow:1; font-family:inherit;">
+            <div id="term-body">
+                <div id="term-out"><div style="color:white; margin-bottom:10px; font-weight:bold;">TechVault OS Kernel v54.0 [Streamlined]</div><div style="color:#64748b;">Sistema listo. Use 'help' para ver comandos.</div></div>
+                <div style="display:flex; align-items:center; gap:12px;"><span id="prompt-txt" style="color:#60a5fa; font-weight:bold;">root@vault:~$</span><input id="term-in" type="text" autocomplete="off"></div>
             </div>
         </div>
     </main>
 
-    <div id="modalLogin" class="modal-overlay"><div class="modal"><h3>Cambiar Sesión</h3><select id="login-select"></select><button onclick="login()" style="width:100%; padding:12px; background:var(--primary); color:white; border:none; border-radius:8px; cursor:pointer;">Entrar</button></div></div>
-    <div id="modalServer" class="modal-overlay"><div class="modal"><h3>Registrar Servidor</h3><input type="text" id="s-name" placeholder="Hostname"><input type="text" id="s-ip" placeholder="IP Address"><button onclick="addServer()" style="width:100%; padding:12px; background:var(--success); color:white; border:none; border-radius:8px; cursor:pointer;">Crear</button></div></div>
-    <div id="modalUser" class="modal-overlay"><div class="modal"><h3>Nuevo Registro</h3><input type="text" id="u-name" placeholder="Nombre completo"><select id="u-role"><option value="usuario">Usuario</option><option value="administrador">Administrador</option></select><select id="u-dept"><option value="IT">IT</option><option value="RRHH">RRHH</option><option value="Ventas">Ventas</option><option value="Administración">Administración</option></select><button onclick="addUser()" style="width:100%; padding:12px; background:var(--success); color:white; border:none; border-radius:8px; cursor:pointer;">Guardar</button></div></div>
+    <div id="modalDelete" class="overlay"><div class="modal" style="text-align:center; padding-top:40px;"><div class="delete-icon-box"><i data-lucide="alert-triangle" size="40"></i></div><h3 style="margin:0 0 10px 0; color:#1e293b;">¿Confirmar Eliminación?</h3><p style="color:#64748b; margin:0 40px 30px 40px; line-height:1.5;">Esta acción eliminará el registro permanentemente.</p><div class="modal-footer" style="justify-content:center; gap:15px;"><button class="btn-cancel" onclick="ui.close()">Cancelar</button><button class="btn-delete-confirm" onclick="actions.confirmDelete()">Sí, Eliminar</button></div></div></div>
+    <div id="modalServer" class="overlay"><div class="modal"><div class="modal-header"><h3><i data-lucide="server"></i> Nuevo Servidor</h3><button onclick="ui.close()" style="border:none; background:none; cursor:pointer;"><i data-lucide="x"></i></button></div><div class="modal-body"><div class="input-group"><label>Hostname</label><input id="new-server-name" placeholder="Ej: SRV-01"></div><div class="input-group"><label>IP Estática</label><input id="new-server-ip" placeholder="Ej: 192.168.1.50"></div></div><div class="modal-footer"><button class="btn-cancel" onclick="ui.close()">Cancelar</button><button class="btn-confirm" onclick="actions.addSrv()">Desplegar</button></div></div></div>
+    <div id="modalUser" class="overlay"><div class="modal"><div class="modal-header"><h3><i data-lucide="user-plus"></i> Nuevo Cliente</h3><button onclick="ui.close()" style="border:none; background:none; cursor:pointer;"><i data-lucide="x"></i></button></div><div class="modal-body"><div class="input-group"><label>Nombre</label><input id="u-name"></div><div class="input-group"><label>IP</label><input id="u-ip"></div><div class="input-group"><label>Rol</label><select id="u-role"><option value="usuario">Usuario</option><option value="administrador">Admin</option></select></div><div class="input-group"><label>Dpto</label><select id="u-dept"><option>IT</option><option>RRHH</option></select></div></div><div class="modal-footer"><button class="btn-cancel" onclick="ui.close()">Cancelar</button><button class="btn-confirm" onclick="actions.addUser()">Crear</button></div></div></div>
+    <div id="modalConfig" class="overlay"><div class="modal"><div class="modal-header"><h3><i data-lucide="settings"></i> Configuración</h3></div><div class="modal-body"><div class="input-group"><label>IP Servidor</label><input id="edit-ip"></div></div><div class="modal-footer"><button class="btn-cancel" onclick="ui.close()">Cancelar</button><button class="btn-confirm" onclick="actions.saveConfig()">Guardar</button></div></div></div>
+    <div id="modalUserConfig" class="overlay"><div class="modal"><div class="modal-header"><h3><i data-lucide="settings"></i> Red Cliente</h3></div><div class="modal-body"><div class="input-group"><label>IP Cliente</label><input id="edit-user-ip"></div><div class="input-group"><label>Gateway</label><input id="edit-user-gw"></div></div><div class="modal-footer"><button class="btn-cancel" onclick="ui.close()">Cancelar</button><button class="btn-confirm" onclick="actions.saveUserConfig()">Guardar</button></div></div></div>
+    <div id="modalLogin" class="overlay"><div class="modal" style="width:380px; padding:0; overflow:hidden;"><div class="modal-banner"></div><div style="padding:30px;"><h3 style="margin-top:0;"><i data-lucide="log-in"></i> Iniciar Sesión</h3><div class="input-group"><label>Usuario</label><select id="login-select" style="width:100%; padding:10px;"></select></div><button class="btn-confirm" style="width:100%" onclick="actions.login()">Acceder al Sistema</button></div></div></div>
 
-    <div id="modalDelete" class="modal-overlay">
-        <div class="modal delete-confirm-box">
-            <i data-lucide="trash-2" size="48"></i>
-            <h3 id="del-title">¿Eliminar elemento?</h3>
-            <div style="display:flex; gap:10px; margin-top:20px;">
-                <button onclick="closeModals()" style="flex:1; padding:12px; border-radius:8px; border:none; background:#eee; cursor:pointer;">Cancelar</button>
-                <button id="confirm-del-btn" style="flex:1; padding:12px; border-radius:8px; border:none; background:var(--danger); color:white; cursor:pointer; font-weight:bold;">Eliminar</button>
-            </div>
-        </div>
-    </div>
+    <script src="database.js"></script>
+    <script src="connections.js"></script>
+    <script src="errors.js"></script>
 
     <script>
         lucide.createIcons();
-        let currentUser = { name: "Raul", role: "administrador" };
-        let deleteQueue = { type: null, id: null };
-        let commandHistory = [];
-        let historyIndex = -1;
+        let currentUserObj = null;
+        let history = []; let historyIdx = -1;
+        let editingId = null;
+        let deleteTarget = null; 
         
-        let db = {
-            servers: [{ id: 1, name: "SRV-DB-01", ip: "192.168.1.50", status: "online", cpu: 20, hasError: false, log: ["Iniciado"] }],
-            users: [{ id: 1, name: "Raul", role: "administrador", dept: "IT" }, { id: 2, name: "Marta", role: "usuario", dept: "RRHH" }],
-            audit: []
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        function playAlarm() {
+            if (audioContext.state === 'suspended') audioContext.resume();
+            const osc = audioContext.createOscillator(); const gain = audioContext.createGain();
+            osc.connect(gain); gain.connect(audioContext.destination);
+            osc.type = 'square'; osc.frequency.setValueAtTime(440, audioContext.currentTime); osc.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioContext.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            osc.start(); osc.stop(audioContext.currentTime + 0.5);
+        }
+
+        const trafficContainer = document.getElementById('traffic-bars');
+        for(let i=0; i<30; i++) {
+            const bar = document.createElement('div'); bar.className = 'traffic-bar'; bar.style.animationDelay = `${Math.random()}s`;
+            trafficContainer.appendChild(bar);
+        }
+
+        const savedHistory = localStorage.getItem('techvault_history');
+        if(savedHistory) history = JSON.parse(savedHistory);
+
+        window.onload = () => {
+            if(db.users.length > 0) { currentUserObj = db.users[0]; updateUIByRole(); }
+            if(typeof render === 'function') render();
         };
 
-        function logAudit(msg, success = true) {
-            const time = new Date().toLocaleTimeString();
-            db.audit.unshift(`[${time}] [${success ? 'OK' : 'DENIED'}] [${currentUser.name.toUpperCase()}] ${msg}`);
-            const content = document.getElementById('audit-content');
-            if (content) content.innerHTML = db.audit.map(l => `<div style="padding:5px; border-bottom:1px solid #eee; color:${l.includes('DENIED')?'red':'black'}">${l}</div>`).join('');
+        function updateUIByRole() {
+            if(!currentUserObj) return;
+            const isAdmin = currentUserObj.role === 'administrador';
+            document.getElementById('user-display').innerText = `${currentUserObj.name}`;
+            document.getElementById('user-role-display').innerText = currentUserObj.role.toUpperCase();
+            document.getElementById('user-avatar-img').src = `https://ui-avatars.com/api/?name=${currentUserObj.name}&background=6366f1&color=fff&bold=true`;
+            document.getElementById('prompt-txt').innerText = `${currentUserObj.name.toLowerCase()}@vault:~$ `;
+            const elements = document.querySelectorAll('.admin-only');
+            elements.forEach(el => el.style.display = isAdmin ? 'flex' : 'none');
         }
 
-        function validateIPStatus(s) {
-            if (s.status === "rebooting") return "rebooting";
-            return s.ip.startsWith("192.168.") ? "online" : "offline";
-        }
+        const ui = {
+            show: (id) => { 
+                ['servers','users','stats','audit'].forEach(v => { document.getElementById('view-'+v).style.display='none'; document.getElementById('nav-'+v).classList.remove('active'); }); 
+                document.getElementById('view-'+id).style.display='block'; document.getElementById('nav-'+id).classList.add('active');
+            },
+            modal: (id) => { document.getElementById(id).style.display='flex'; },
+            close: () => document.querySelectorAll('.overlay').forEach(o => o.style.display='none'),
+            toggleTerm: () => { document.getElementById('term-panel').classList.toggle('open'); if(document.getElementById('term-panel').classList.contains('open')) document.getElementById('term-in').focus(); },
+            print: (txt, col='white') => { const out = document.getElementById('term-out'); out.innerHTML += `<div style="color:${col}; margin-bottom:4px;">${txt}</div>`; out.scrollTop = out.scrollHeight; },
+            openConfig: (id, ip) => { if(currentUserObj.role!=='administrador') return alert("Solo Admin"); editingId=id; document.getElementById('edit-ip').value=ip; ui.modal('modalConfig'); },
+            openUserConfig: (id, ip, gw) => { if(currentUserObj.role!=='administrador') return alert("Solo Admin"); editingId=id; document.getElementById('edit-user-ip').value=ip; document.getElementById('edit-user-gw').value=gw||""; ui.modal('modalUserConfig'); },
+            openDelete: (type, id) => { if(currentUserObj.role!=='administrador') return alert("Requiere permisos de Administrador"); deleteTarget = { type, id }; ui.modal('modalDelete'); },
+            openLogin: () => { const sel = document.getElementById('login-select'); sel.innerHTML = db.users.map(u => `<option value="${u.name}">${u.name}</option>`).join(''); ui.modal('modalLogin'); }
+        };
+
+        const actions = {
+            hardReset: () => { if(confirm("¿RESET TOTAL?")) db.hardReset(); },
+            confirmDelete: () => { if(deleteTarget) { db.removeEntity(deleteTarget.type, deleteTarget.id, currentUserObj.name); ui.close(); deleteTarget = null; } },
+            saveConfig: () => { const ip=document.getElementById('edit-ip').value.trim(); if(ip) { db.updateNodeIP(editingId, ip, currentUserObj.name); ui.close(); }},
+            saveUserConfig: () => { const ip=document.getElementById('edit-user-ip').value.trim(); const gw=document.getElementById('edit-user-gw').value.trim(); if(ip) { db.configureUser(editingId, ip, gw, currentUserObj.name); ui.close(); }},
+            addSrv: () => { const n=document.getElementById('new-server-name').value.trim(); const i=document.getElementById('new-server-ip').value.trim(); if(n&&i) { db.addServer(n, i, currentUserObj.name); ui.close(); document.getElementById('new-server-name').value=""; document.getElementById('new-server-ip').value=""; } },
+            addUser: () => { const n=document.getElementById('u-name').value.trim(); const i=document.getElementById('u-ip').value.trim(); const r=document.getElementById('u-role').value; const d=document.getElementById('u-dept').value; if(n&&i) { db.addUser(n, i, r, d, currentUserObj.name); ui.close(); }},
+            login: () => { currentUserObj=db.users.find(u=>u.name===document.getElementById('login-select').value); updateUIByRole(); ui.close(); ui.print(`Sesión: ${currentUserObj.name}`, '#3b82f6'); }
+        };
+
+        // --- MOTOR DE CAOS (CON FRECUENCIA AJUSTADA) ---
+        const ChaosEngine = {
+            errorTypes: ["KERNEL_PANIC", "SEGMENTATION_FAULT", "DDOS_ATTACK", "DISK_IO_ERROR", "MEMORY_LEAK", "POWER_FAILURE", "OVERHEATING"],
+            countdown: 60, // EMPEZAMOS EN 60 SEGUNDOS (1 MINUTO)
+            
+            tick: function() {
+                this.countdown--;
+                if (this.countdown <= 0) {
+                    // RESETEAMOS A 60 + (0-20) SEGUNDOS
+                    this.countdown = 60 + Math.floor(Math.random() * 20);
+                    
+                    const targets = db.servers.filter(s => s.status === 'online' && !s.hasError);
+                    if (targets.length > 0) {
+                        const victim = targets[Math.floor(Math.random() * targets.length)];
+                        this.breakNode(victim);
+                        return victim;
+                    }
+                }
+                return null;
+            },
+            breakNode: function(server) {
+                server.hasError = true; server.status = 'offline'; server.cpu = 0;
+                server.errorMsg = this.errorTypes[Math.floor(Math.random() * this.errorTypes.length)];
+                db.audit.unshift(`[${new Date().toLocaleTimeString()}] [ALERTA] ${server.name} CAÍDO: ${server.errorMsg}`);
+                db.save();
+            },
+            repairNode: function(ip) {
+                const s = db.servers.find(srv => srv.ip === ip);
+                if (!s) return { ok: false, msg: "IP no encontrada." };
+                if (!s.hasError) return { ok: false, msg: "Sistema sano." };
+                s.hasError = false; s.errorMsg = null; s.pendingRestart = true;
+                db.save();
+                return { ok: true, msg: "Reparado. Requiere REBOOT." };
+            }
+        };
+
+        setInterval(() => {
+            const crashedNode = ChaosEngine.tick();
+            if (crashedNode) { ui.print(`[CRITICAL] Fallo de hardware en ${crashedNode.name}`, '#ef4444'); playAlarm(); }
+            
+            let totalCpu = 0; let activeServers = 0;
+            db.servers.forEach(s => { 
+                if(!s.hasError && s.status === 'online') { s.cpu = Math.max(5, Math.min(90, s.cpu + (Math.floor(Math.random()*20)-10))); totalCpu += s.cpu; activeServers++; } else { s.cpu = 0; }
+            });
+            const avgLoad = activeServers > 0 ? Math.round(totalCpu / activeServers) : 0;
+            const circle = document.getElementById('health-circle'); const val = document.getElementById('health-val');
+            if(circle && val) { val.innerText = `${avgLoad}%`; const color = avgLoad > 80 ? '#ef4444' : '#6366f1'; circle.style.background = `conic-gradient(${color} ${avgLoad * 3.6}deg, #e2e8f0 0deg)`; }
+            render();
+        }, 1000);
 
         function render() {
-            document.getElementById('table-servers').innerHTML = db.servers.map(s => {
-                const currentStatus = validateIPStatus(s);
-                const cpuColor = s.cpu > 80 ? 'var(--danger)' : 'var(--success)';
-                return `<tr><td><strong>${s.name}</strong></td><td style="font-family:monospace;">${s.ip}</td><td><div class="progress-container"><div class="progress-bar" style="width:${s.cpu}%; background:${cpuColor}"></div></div> ${Math.floor(s.cpu)}%</td><td><span class="badge ${currentStatus}">${currentStatus}</span></td><td><button class="btn-delete-pro" onclick="prepareDelete('server', ${s.id}, '${s.name}')"><i data-lucide="trash-2" size="14"></i></button></td></tr>`;
+            document.getElementById('st-on').innerText = db.servers.filter(s => !s.hasError && s.status==='online').length;
+            document.getElementById('st-err').innerText = db.servers.filter(s => s.hasError).length;
+            document.getElementById('st-usr').innerText = db.users.length;
+
+            document.getElementById('list-servers').innerHTML = db.servers.map(s => {
+                let realStatus = 'online'; if (s.hasError) realStatus = 'offline'; else if (s.status === 'rebooting') realStatus = 'rebooting'; else if (s.status === 'offline') realStatus = 'offline'; else if (s.pendingRestart) realStatus = 'pending';
+                let statusText = s.pendingRestart ? "WAITING REBOOT" : realStatus.toUpperCase();
+                let badgeClass = s.pendingRestart ? 'rebooting' : realStatus;
+                let color = realStatus === 'online' ? (s.cpu>70?'#f39c12':'#2ecc71') : '#e74c3c';
+                const btns = currentUserObj?.role==='administrador' ? `<button class="btn-icon" onclick="ui.openConfig(${s.id}, '${s.ip}')"><i data-lucide="settings" size="18"></i></button><button class="btn-icon" onclick="ui.openDelete('server', ${s.id})"><i data-lucide="trash-2" size="18"></i></button>` : `<i data-lucide="lock" size="16" style="opacity:0.3"></i>`;
+                return `<tr><td><strong>${s.name}</strong></td><td style="font-family:'Consolas',monospace; color:#64748b;">${s.ip}</td><td><div class="progress-container"><div class="progress-bar" style="width:${s.cpu}%; background:${color}"></div></div></td><td><span class="badge ${badgeClass}">${statusText}</span></td><td style="display:flex; gap:8px;">${btns}</td></tr>`;
             }).join('');
 
-            document.getElementById('table-users').innerHTML = db.users.map(u => `<tr><td><strong>${u.name}</strong></td><td><span class="badge">${u.role}</span></td><td>${u.dept}</td><td><button class="btn-delete-pro" onclick="prepareDelete('user', ${u.id}, '${u.name}')"><i data-lucide="trash-2" size="14"></i></button></td></tr>`).join('');
+            document.getElementById('list-users').innerHTML = db.users.map(u => {
+                let internetText = "Sin Conexión"; let badgeClass = "offline";
+                const isUserIpValid = u.ip.startsWith("192.168.");
+                if (!isUserIpValid) { internetText = "IP Inválida"; badgeClass = "offline"; } 
+                else if (u.connectedNode) { const srv = db.servers.find(s => s.ip === u.connectedNode); if (srv) { if (!srv.hasError && srv.status === 'online' && !srv.pendingRestart && srv.ip.startsWith("192.168.")) { internetText = "Conectado"; badgeClass = "online"; } else { internetText = "Servidor Caído"; badgeClass = "offline"; } } else { internetText = "Error Ruta"; badgeClass = "offline"; } }
+                const btns = currentUserObj?.role==='administrador' ? `<button class="btn-icon" onclick="ui.openUserConfig(${u.id}, '${u.ip}', '${u.connectedNode||''}')"><i data-lucide="settings" size="18"></i></button><button class="btn-icon" onclick="ui.openDelete('user', ${u.id})"><i data-lucide="trash-2" size="18"></i></button>` : ``;
+                return `<tr><td><div style="font-weight:600;">${u.name}</div><div style="font-size:0.8rem; color:#94a3b8;">${u.role}</div></td><td style="font-family:'Consolas',monospace;">${u.ip}</td><td style="font-family:'Consolas',monospace; color:${u.connectedNode?'var(--primary)':'#cbd5e1'}">${u.connectedNode||'-'}</td><td><span class="badge ${badgeClass}">${internetText}</span></td><td style="display:flex; gap:8px;">${btns}</td></tr>`;
+            }).join('');
             
-            document.getElementById('stat-online').innerText = db.servers.filter(s => validateIPStatus(s) === 'online').length;
-            document.getElementById('stat-offline').innerText = db.servers.filter(s => validateIPStatus(s) === 'offline').length;
-            document.getElementById('stat-users').innerText = db.users.length;
-            
-            const depts = {};
-            db.users.forEach(u => depts[u.dept] = (depts[u.dept] || 0) + 1);
-            document.getElementById('dept-summary').innerHTML = Object.entries(depts).map(([k,v]) => `<div style="background:#f8f9fa; padding:10px; border-radius:8px;"><strong>${k}</strong>: ${v} usuarios</div>`).join('');
-            document.getElementById('login-select').innerHTML = db.users.map(u => `<option value="${u.name}">${u.name} (${u.role})</option>`).join('');
-            
-            document.querySelectorAll('.btn-delete-pro').forEach(b => b.style.display = currentUser.role === 'administrador' ? 'flex' : 'none');
+            document.getElementById('log-box').innerHTML = db.audit.map(l => `<div style="border-bottom:1px solid #334155; padding:8px 0; font-size:0.85rem; color:#94a3b8;">${l}</div>`).join('');
             lucide.createIcons();
         }
 
-        // MOTOR TERMINAL
-        const termInput = document.getElementById('term-input');
-        termInput.addEventListener('keydown', (e) => {
-            if(e.key === 'Enter') {
-                const val = termInput.value.trim().toLowerCase(); if(!val) return;
-                commandHistory.push(val); historyIndex = commandHistory.length;
-                const out = document.getElementById('terminal-output');
-                out.innerHTML += `<div><span style="color:var(--primary)">${document.getElementById('term-prompt').innerText}</span> ${val}</div>`;
-                logAudit(`TERMINAL: ${val}`);
-                
-                const parts = val.split(' '); const cmd = parts[0];
-                let target = db.servers.find(n => n.ip === parts[1] || n.name.toLowerCase() === parts[1]);
+        document.getElementById('term-in').addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') { e.preventDefault(); if(historyIdx < history.length-1) e.target.value = history[++historyIdx]; }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); if(historyIdx > 0) e.target.value = history[--historyIdx]; else { historyIdx=-1; e.target.value=""; } }
+            if (e.key === 'Enter') {
+                const val = e.target.value.trim(); if(!val) return;
+                history.unshift(val); localStorage.setItem('techvault_history', JSON.stringify(history)); historyIdx = -1;
+                ui.print(`${currentUserObj.name}@vault:~$ ${val}`, '#64748b');
+                const p = val.split(' '); const cmd = p[0].toLowerCase();
+                const isAdmin = currentUserObj.role === 'administrador';
+                const findIP = (ip) => db.servers.find(s => s.ip === ip);
 
-                if (cmd === 'set' && parts[1] === 'ip') {
-                    const s = db.servers.find(n => n.name.toLowerCase() === parts[2]);
-                    if (s && parts[3]) { s.ip = parts[3]; render(); out.innerHTML += `<div>Comando procesado. IP actualizada.</div>`; }
+                if (cmd === 'ping') { if(!p[1]) ui.print("Uso: ping [ip]", "orange"); else { ui.print(`Ping a ${p[1]}...`); db.logCommand(currentUserObj.name, `PING ${p[1]}`); const t=findIP(p[1]); setTimeout(() => { if(!t) ui.print("Timeout: Destino no existe.", "#ef4444"); else if(t.hasError || t.status !== 'online') ui.print(`Respuesta desde ${t.ip}: Host de destino inaccesible.`, "#ef4444"); else ui.print(`Respuesta desde ${t.ip}: bytes=32 tiempo=4ms TTL=64`, "#10b981"); }, 800); } }
+                
+                else if (cmd === 'status') { const t=findIP(p[1]); db.logCommand(currentUserObj.name, `STATUS ${p[1]}`); if (!t) ui.print(`[ERR] Host no encontrado.`, "#ef4444"); else { ui.print(`--- ESTADO: ${t.name} ---`, "#3b82f6"); let st="OK", col="#10b981"; if(t.hasError) {st=`CRITICAL ${t.errorMsg}`; col="#ef4444";} else if(t.pendingRestart) {st="PENDING REBOOT"; col="#f59e0b";} else if(t.status==='offline') {st="OFFLINE"; col="#f59e0b";} else if(t.status==='rebooting') {st="REBOOTING"; col="#eab308";} ui.print(`> ${st}`, col); ui.print(`> CPU: ${t.cpu}%`, "#94a3b8"); } }
+                else if (cmd === 'crash') {
+                    const t=findIP(p[1]); if(!t) ui.print("Error: IP no existe.", "#ef4444");
+                    else { ChaosEngine.breakNode(t); ui.print(`[GOD MODE] Destruyendo ${t.name}...`, "#ef4444"); render(); playAlarm(); }
                 }
-                else if(['reboot','rename','simulate','fix'].includes(cmd) && currentUser.role !== 'administrador') {
-                    out.innerHTML += `<div style="color:var(--danger)">Error: ROOT Privileges Required.</div>`;
-                    logAudit(`DENEGADO: ${cmd}`, false);
-                } else {
-                    if(cmd === 'status' && target) out.innerHTML += `<div>NODE: ${target.name} | CPU: ${Math.floor(target.cpu)}% | ERR: ${target.hasError}</div>`;
-                    else if(cmd === 'ping') out.innerHTML += `<div>Pinging ${parts[1]}... Conectividad OK.</div>`;
-                    else if(cmd === 'reboot' && target) { target.status="rebooting"; target.hasError=false; render(); setTimeout(()=> {target.status="online"; render();}, 2000); }
-                    else if(cmd === 'help') out.innerHTML += `<div>status, reboot, logs, rename, set ip, fix logs, ping, clear</div>`;
-                    else if(cmd === 'clear') out.innerHTML = "";
-                    else out.innerHTML += `<div>Procesando...</div>`;
-                }
-                termInput.value = ""; out.scrollTop = out.scrollHeight;
-            } else if(e.key === 'ArrowUp') {
-                if(historyIndex > 0) { historyIndex--; termInput.value = commandHistory[historyIndex]; e.preventDefault(); }
-            } else if(e.key === 'ArrowDown') {
-                if(historyIndex < commandHistory.length - 1) { historyIndex++; termInput.value = commandHistory[historyIndex]; e.preventDefault(); }
-                else { historyIndex = commandHistory.length; termInput.value = ""; }
+                else if (['fix', 'rename', 'set', 'reboot'].includes(cmd)) { if (!isAdmin) ui.print("DENEGADO.", "#ef4444"); else { 
+                    if (cmd === 'fix') { const res = ChaosEngine.repairNode(p[2]); ui.print(res.msg, res.ok ? "#f59e0b" : "#ef4444"); if(res.ok) db.logCommand(currentUserObj.name, `FIX ${p[2]}`); } 
+                    else if (cmd === 'rename') { const t=findIP(p[1]); if(t){t.name=p[2].toUpperCase(); render();} else ui.print("Error IP", "#ef4444"); } 
+                    else if (cmd === 'set' && p[1]==='ip') { const t=findIP(p[2]); if(t) db.updateNodeIP(t.id, p[3], currentUserObj.name); else ui.print("Error IP", "#ef4444"); } 
+                    else if (cmd === 'reboot') { 
+                        // --- AQUÍ ESTABA EL PROBLEMA ---
+                        if(!p[1]) { ui.print("Falta IP. Uso: reboot [IP]", "#ef4444"); }
+                        else {
+                            const t=findIP(p[1]); 
+                            if(t) { t.status="rebooting"; t.cpu=0; ui.print("Reiniciando...", "#f59e0b"); render(); setTimeout(()=>{ if(t.pendingRestart) { t.pendingRestart=false; t.status="online"; ui.print("OK Online.", "#10b981"); } else if(t.hasError) { t.status="offline"; ui.print("Fallo arranque.", "#ef4444"); } else { t.status="online"; ui.print("OK Online.", "#10b981"); } render(); }, 3000); db.logCommand(currentUserObj.name, `REBOOT ${p[1]}`); } 
+                            else ui.print("IP no encontrada.", "#ef4444"); 
+                        }
+                    } 
+                } }
+                else if (cmd === 'clear') document.getElementById('term-out').innerHTML="";
+                else if (cmd === 'help') ui.print("ping, status, crash, reboot, fix logs, rename, set ip, clear");
+                e.target.value = ""; document.getElementById('term-out').scrollTop = document.getElementById('term-out').scrollHeight;
             }
         });
-
-        // MOTOR DINÁMICO Y MOTOR DE CAOS AUTOMÁTICO
-        setInterval(() => {
-            db.servers.forEach(s => { if(validateIPStatus(s) === 'online') s.cpu = Math.max(5, Math.min(95, s.cpu + (Math.random() * 10 - 5))); });
-            
-            // PROMETIDO AL 100%: Lógica de Fallo Automático
-            if(Math.random() > 0.90) { // 10% de probabilidad cada 3s
-                let s = db.servers[Math.floor(Math.random() * db.servers.length)];
-                if(s && validateIPStatus(s) === 'online' && !s.hasError) {
-                    s.hasError = true; s.cpu = 99;
-                    logAudit(`SISTEMA: Anomalía crítica de carga en ${s.name}`, false);
-                    printTerm(`\n[AUTO] Alerta Crítica en ${s.ip}: Anomalía térmica.`, "color:var(--danger)");
-                }
-            }
-            render();
-            const dot = document.getElementById('net-dot'); const txt = document.getElementById('net-text');
-            if(navigator.onLine) { dot.className="net-dot dot-online"; txt.innerText="INTERNET: OK"; }
-            else { dot.className="net-dot dot-offline"; txt.innerText="INTERNET: ERROR"; }
-        }, 3000);
-
-        function prepareDelete(type, id, name) {
-            if(type === 'user' && name === 'Raul') return alert("Admin Raiz Intocable.");
-            deleteQueue = { type, id }; document.getElementById('del-title').innerText = `¿Eliminar ${name}?`;
-            document.getElementById('confirm-del-btn').onclick = () => {
-                if(deleteQueue.type === 'server') db.servers = db.servers.filter(s => s.id !== deleteQueue.id);
-                else db.users = db.users.filter(u => u.id !== deleteQueue.id);
-                logAudit(`ELIMINACIÓN EJECUTADA`); render(); closeModals();
-            };
-            openModal('modalDelete');
-        }
-
-        function login() {
-            const selectValue = document.getElementById('login-select').value;
-            currentUser = db.users.find(u => u.name === selectValue.split(' ')[0]);
-            document.getElementById('current-user-display').innerText = `${currentUser.name} (${currentUser.role})`;
-            document.getElementById('term-prompt').innerText = `${currentUser.name.toLowerCase()}@vault:~$`;
-            document.getElementById('admin-btn-srv').style.display = currentUser.role === 'administrador' ? 'flex' : 'none';
-            document.getElementById('admin-btn-usr').style.display = currentUser.role === 'administrador' ? 'flex' : 'none';
-            closeModals(); render(); logAudit("SESIÓN INICIADA");
-        }
-        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
-        function showView(id) { document.querySelectorAll('.view').forEach(v => v.style.display = 'none'); document.getElementById(id).style.display = 'block'; document.querySelectorAll('nav li').forEach(li => li.classList.remove('active')); document.getElementById('li-' + id.split('-')[1]).classList.add('active'); logAudit(`NAV: ${id}`); }
-        function addServer() { db.servers.push({ id: Date.now(), name: document.getElementById('s-name').value.toUpperCase(), ip: document.getElementById('s-ip').value, status: "online", cpu: 15, hasError: false, log: [] }); render(); closeModals(); }
-        function addUser() { db.users.push({ id: Date.now(), name: document.getElementById('u-name').value, role: document.getElementById('u-role').value, dept: document.getElementById('u-dept').value }); render(); closeModals(); }
-        function toggleTerminal() { document.getElementById('terminal-panel').classList.toggle('open'); termInput.focus(); }
-        function printTerm(t, s) { const d = document.createElement('div'); d.innerText = t; if(s) d.setAttribute('style', s); document.getElementById('terminal-output').appendChild(d); }
-
-        render();
     </script>
 </body>
 </html>
